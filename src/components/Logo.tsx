@@ -3,12 +3,12 @@ export default function Logo({ size = 40, className = '' }: { size?: number; cla
     <svg
       width={size}
       height={size}
-      viewBox="0 0 100 100"
+      viewBox="-4 -4 108 108"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
-      {/* Black circle */}
+      {/* Black circle — 4px padding prevents edge clipping */}
       <circle cx="50" cy="50" r="50" fill="#1C1917" />
 
       {/* Film strip frame */}
@@ -33,13 +33,13 @@ export default function Logo({ size = 40, className = '' }: { size?: number; cla
       <polygon points="32,52 44,38 52,46 60,35 68,52" fill="url(#goldGrad2)" opacity="0.4" />
 
       {/* Text: SAI FILMS PRODUCTION */}
-      <text x="50" y="68" textAnchor="middle" fill="#C9884C" fontSize="6.5" fontFamily="sans-serif" fontWeight="600" letterSpacing="1.5">
+      <text x="50" y="68" textAnchor="middle" fill="#C9884C" fontSize="6" fontFamily="sans-serif" fontWeight="600" letterSpacing="0.8">
         SAI FILMS PRODUCTION
       </text>
 
       {/* Tagline */}
-      <text x="50" y="77" textAnchor="middle" fill="#D4A853" fontSize="3.8" fontFamily="sans-serif" letterSpacing="1.2" opacity="0.8">
-        "WE TURNS VISION INTO REALITY"
+      <text x="50" y="77" textAnchor="middle" fill="#D4A853" fontSize="3.5" fontFamily="sans-serif" letterSpacing="0.8" opacity="0.8">
+        WE TURN VISION INTO REALITY
       </text>
 
       <defs>
