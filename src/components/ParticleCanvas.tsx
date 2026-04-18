@@ -1,0 +1,150 @@
+import { useEffect, useRef } from 'react';
+
+export default function ParticleCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId: number;
+    let particles: Particle[] = [];
+    const mouse = { x: null as number | null, y: null as number | null, radius: 180 };
+
+    class Particle {
+      x: number;
+      y: number;
+      directionX: number;
+      directionY: number;
+      size: number;
+      color: string;
+
+      constructor(x: number, y: number, directionX: number, directionY: number, size: number, color: string) {
+        this.x = x;
+        this.y = y;
+        this.directionX = directionX;
+        this.directionY = directionY;
+        this.size = size;
+        this.color = color;
+      }
+
+      draw() {
+        ctx!.beginPath();
+        ctx!.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+        ctx!.fillStyle = this.color;
+        ctx!.fill();
+      }
+
+      update() {
+        if (this.x > canvas!.width || this.x < 0) this.directionX = -this.directionX;
+        if (this.y > canvas!.height || this.y < 0) this.directionY = -this.directionY;
+
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance < mouse.radius + this.size) {
+            const forceX = dx / distance;
+            const forceY = dy / distance;
+            const force = (mouse.radius - distance) / mouse.radius;
+            this.x -= forceX * force * 4;
+            this.y -= forceY * force * 4;
+          }
+        }
+
+        this.x += this.directionX;
+        this.y += this.directionY;
+        this.draw();
+      }
+    }
+
+    function init() {
+      particles = [];
+      const count = (canvas!.height * canvas!.width) / 12000;
+      for (let i = 0; i < count; i++) {
+        const size = Math.random() * 1.5 + 0.5;
+        const x = Math.random() * (canvas!.width - size * 4) + size * 2;
+        const y = Math.random() * (canvas!.height - size * 4) + size * 2;
+        const dirX = (Math.random() * 0.3) - 0.15;
+        const dirY = (Math.random() * 0.3) - 0.15;
+        const color = `rgba(201, 136, 76, ${Math.random() * 0.5 + 0.3})`;
+        particles.push(new Particle(x, y, dirX, dirY, size, color));
+      }
+    }
+
+    function connect() {
+      for (let a = 0; a < particles.length; a++) {
+        for (let b = a + 1; b < particles.length; b++) {
+          const dx = particles[a].x - particles[b].x;
+          const dy = particles[a].y - particles[b].y;
+          const distance = dx * dx + dy * dy;
+          const threshold = (canvas!.width / 8) * (canvas!.height / 8);
+
+          if (distance < threshold) {
+            const opacity = 1 - distance / 20000;
+
+            let isNearMouse = false;
+            if (mouse.x !== null && mouse.y !== null) {
+              const dmx = particles[a].x - mouse.x;
+              const dmy = particles[a].y - mouse.y;
+              if (Math.sqrt(dmx * dmx + dmy * dmy) < mouse.radius) {
+                isNearMouse = true;
+              }
+            }
+
+            ctx!.strokeStyle = isNearMouse
+              ? `rgba(212, 168, 83, ${opacity})`
+              : `rgba(201, 136, 76, ${opacity * 0.4})`;
+            ctx!.lineWidth = 0.6;
+            ctx!.beginPath();
+            ctx!.moveTo(particles[a].x, particles[a].y);
+            ctx!.lineTo(particles[b].x, particles[b].y);
+            ctx!.stroke();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      animationFrameId = requestAnimationFrame(animate);
+      ctx!.fillStyle = '#1C1917';
+      ctx!.fillRect(0, 0, canvas!.width, canvas!.height);
+      for (const p of particles) p.update();
+      connect();
+    }
+
+    const resize = () => {
+      canvas!.width = window.innerWidth;
+      canvas!.height = window.innerHeight;
+      init();
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    };
+
+    const handleMouseOut = () => {
+      mouse.x = null;
+      mouse.y = null;
+    };
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseout', handleMouseOut);
+    resize();
+    animate();
+
+    return () => {
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseout', handleMouseOut);
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />;
+}
